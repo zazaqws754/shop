@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<!-- saved from url=(0043)file:///C:/Users/sushi/Downloads/webv2.html -->
+<html lang="th"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📚 BookStore - ร้านหนังสือออนไลน์</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f8f9fa;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .cart {
+            position: relative;
+            background: rgba(255,255,255,0.2);
+            padding: 10px 15px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .cart:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #ff4757;
+            color: white;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* หมวดหมู่หนังสือ - Book Category Section */
+        .category-section {
+            margin: 30px 0;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            border-left: 4px solid #667eea;
+            padding-left: 15px;
+        }
+
+        .section-subtitle {
+            color: #7f8c8d;
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+
+        /* Container สำหรับ Scroll - Scrollable Container */
+        .books-container {
+            overflow-x: auto;
+            overflow-y: hidden;
+            cursor: grab;
+            user-select: none;
+            padding: 10px 0;
+            /* ซ่อน scrollbar แต่ยังเลื่อนได้ */
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .books-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .books-container:active {
+            cursor: grabbing;
+        }
+
+        /* แถวหนังสือ - Books Row */
+        .books-row {
+            display: flex;
+            gap: 20px;
+            padding: 0 10px;
+            /* กำหนดความกว้างรวมให้มากกว่า container เพื่อให้เลื่อนได้ */
+            width: max-content;
+        }
+
+        /* การ์ดหนังสือ - Book Card */
+        .book-card {
+            min-width: 200px;
+            width: 200px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .book-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+
+        /* รูปหนังสือ - Book Cover Image */
+        .book-cover {
+            width: 100%;
+            height: 280px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            /* ใส่รูปหนังสือตรงนี้ - Put book cover image here */
+            background: linear-gradient(45deg, #ff9a9e 0%, #fecfef 100%);
+        }
+
+        .book-price-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #ff4757;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        /* ข้อมูลหนังสือ - Book Information */
+        .book-info {
+            padding: 15px;
+        }
+
+        /* ชื่อหนังสือ - Book Title */
+        .book-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #2c3e50;
+            /* ใส่ชื่อหนังสือตรงนี้ - Put book title here */
+        }
+
+        /* ชื่อผู้แต่ง - Author Name */
+        .book-author {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            /* ใส่ชื่อผู้แต่งตรงนี้ - Put author name here */
+        }
+
+        /* ราคาหนังสือ - Book Price */
+        .book-price {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #e74c3c;
+            margin-bottom: 10px;
+            /* ใส่ราคาตรงนี้ - Put price here */
+        }
+
+        /* ปุ่มเพิ่มลงตะกร้า - Add to Cart Button */
+        .add-to-cart {
+            width: 100%;
+            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .add-to-cart:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .add-to-cart:active {
+            transform: translateY(0);
+        }
+
+        /* Scroll Indicators */
+        .scroll-indicator {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        /* ตะกร้าสินค้า Modal - Shopping Cart Modal */
+        .cart-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        .cart-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .close-cart {
+            float: right;
+            font-size: 24px;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-total {
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: right;
+            margin-top: 15px;
+            color: #e74c3c;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .book-card {
+                min-width: 160px;
+                width: 160px;
+            }
+            
+            .book-cover {
+                height: 220px;
+            }
+            
+            .section-title {
+                font-size: 1.4rem;
+            }
+        }
+
+        /* Animation */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .book-card {
+            animation: slideIn 0.5s ease forwards;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header - ส่วนหัวเว็บไซต์ -->
+    <header class="header">
+        <div class="nav-container">
+            <!-- โลโก้ร้าน - Store Logo -->
+            <div class="logo">📚 BookStore</div>
+            
+            <!-- ตะกร้าสินค้า - Shopping Cart -->
+            <div class="cart" onclick="toggleCart()">
+                🛒 ตะกร้า
+                <div class="cart-count" id="cartCount">0</div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <!-- หมวดหนังสือนิยาย - Fiction Books Section -->
+        <section class="category-section">
+            <!-- ชื่อหมวดหมู่ - Category Title -->
+            <h2 class="section-title">📖 มาใหม่</h2>
+            <p class="section-subtitle">คลิกค้างและลากเพื่อเลื่อนดูหนังสือ - Click and drag to scroll through books</p>
+            
+            <!-- Container สำหรับเลื่อน - Scrollable Container -->
+            <div class="books-container" id="fiction-container" style="cursor: grab; user-select: none;">
+                <div class="books-row">
+                    <!-- การ์ดหนังสือ 1 - Book Card 1 -->
+                    <div class="book-card">
+                        <!-- รูปปกหนังสือ - Book Cover (ใส่รูปตรงนี้) -->
+                        <div class="book-cover" style="background-image:url(&#39;https://becommon.co/wp-content/uploads/2021/04/body1-recommended-fiction.jpg&#39;);background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿350</div>
+                        </div>
+                        <div class="book-info">
+                            <!-- ชื่อหนังสือ - Book Title (แก้ไขชื่อตรงนี้) -->
+                            <div class="book-title">เรือนแรมสีแดง
+(L’Auberge Rouge • The Red Inn)</div>
+                            <!-- ชื่อผู้แต่ง - Author Name (แก้ไขผู้แต่งตรงนี้) -->
+                            <div class="book-author">โดย ... </div>
+                            <!-- ราคา - Price (แก้ไขราคาตรงนี้) -->
+                            <div class="book-price">฿350</div>
+                            <button class="add-to-cart" onclick="addToCart('Harry Potter', 350, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                     <!-- การ์ดหนังสือ 2 - Book Card 2 -->
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://becommon.co/wp-content/uploads/2021/04/body2-recommended-fiction.jpg');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿420</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">แปดขุนเขา
+(Le otto montagne • The Eight Mountains)</div>
+                            <div class="book-author">โดย .... </div>
+                            <div class="book-price">฿420</div>
+                            <button class="add-to-cart" onclick="addToCart('The Hobbit', 420, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- การ์ดหนังสือ 3 - Book Card 3 -->
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://becommon.co/wp-content/uploads/2021/04/body9-recommended-fiction.jpg');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฾280</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">เดือนเมษายนพาใครบางคนกลับมา
+(四月になれば彼女は • April Come She Will)</div>
+                            <div class="book-author">โดย ... </div>
+                            <div class="book-price">฿280</div>
+                            <button class="add-to-cart" onclick="addToCart('Pride and Prejudice', 280, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- การ์ดหนังสือ 4 - Book Card 4 -->
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://becommon.co/wp-content/uploads/2021/04/body8-recommended-fiction.jpg');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿310</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">ฤดูมรณะ
+(The Fifth Season)</div>
+                            <div class="book-author">โดย ... </div>
+                            <div class="book-price">฿310</div>
+                            <button class="add-to-cart" onclick="addToCart('The Great Gatsby', 310, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- การ์ดหนังสือ 5 - Book Card 5 -->
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://nakscoops.amarinbooks.com/wp-content/uploads/2023/12/1000243428_front_XXL.jpg');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿390</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">Good Vibes, Good Life ใช้คลื่นพลังบวกดึงดูดพลังสุข</div>
+                            <div class="book-author">โดย ..... </div>
+                            <div class="book-price">฿390</div>
+                            <button class="add-to-cart" onclick="addToCart('1984', 390, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- การ์ดหนังสือ 6 - Book Card 6 -->
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://www.krungsriconsumer.com/getmedia/581be756-6d86-4e0e-8899-37fe45bd385c/2_5.png');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿330</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">พ่อรวยสอนลูก RICH DAD POOR DAD (ฉบับ ปรับปรุงใหม่)</div>
+                            <div class="book-author">โดย .... </div>
+                            <div class="book-price">฿330</div>
+                            <button class="add-to-cart" onclick="addToCart('To Kill a Mockingbird', 330, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- การ์ดหนังสือ 7 - Book Card 7 -->
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://nakscoops.amarinbooks.com/wp-content/uploads/2023/12/1000233141_front_XXL.jpg');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿330</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">พลังของคนกล้าที่ทำอะไรคนเดียว</div>
+                            <div class="book-author">โดย .... </div>
+                            <div class="book-price">฿330</div>
+                            <button class="add-to-cart" onclick="addToCart('To Kill a Mockingbird', 330, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- การ์ดหนังสือ 8 - Book Card 8 -->
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://nakscoops.amarinbooks.com/wp-content/uploads/2023/12/1000211942_front_XXL.jpg');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿330</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">เลิกเป็นคนดีแล้วจะมีความสุข</div>
+                            <div class="book-author">โดย .... </div>
+                            <div class="book-price">฿330</div>
+                            <button class="add-to-cart" onclick="addToCart('To Kill a Mockingbird', 330, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- การ์ดหนังสือ 9 - Book Card 9 -->
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://imgs.search.brave.com/xJpbfMqMAvp2kwe400-0ttGw9X-NF0Gn1OpoL7Imgwk/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9jZG4t/bG9jYWwubWVibWFy/a2V0LmNvbS9tZWIv/c2VydmVyMS8yNjQ3/NzcvVGh1bWJuYWls/L2Jvb2tfZGV0YWls/X2xhcmdlLmdpZj8y.gif');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿330</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">I Decided to Live as Myself ฉันจะมีชีวิตในแบบของตัวเอง</div>
+                            <div class="book-author">โดย .... </div>
+                            <div class="book-price">฿330</div>
+                            <button class="add-to-cart" onclick="addToCart('To Kill a Mockingbird', 330, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="scroll-indicator">← ลากเพื่อดูหนังสือเพิ่มเติม →</div>
+        </section>
+
+        <!-- หมวดหนังสือขายดี - Science Books Section -->
+        <section class="category-section">
+            <h2 class="section-title"> ขายดี</h2>
+            <p class="section-subtitle">แนะนำหนังสือขายดี - Lemon Book</p>
+            
+            <div class="books-container" id="science-container">
+                <div class="books-row">
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://www.ofm.co.th/blog/wp-content/uploads/2022/01/%E0%B9%80%E0%B8%9E%E0%B8%A3%E0%B8%B2%E0%B8%B0%E0%B9%80%E0%B8%9B%E0%B9%87%E0%B8%99%E0%B8%A7%E0%B8%B1%E0%B8%A2%E0%B8%A3%E0%B8%B8%E0%B9%88%E0%B8%99%E0%B8%88%E0%B8%B6%E0%B8%87%E0%B9%80%E0%B8%88%E0%B9%87%E0%B8%9A%E0%B8%9B%E0%B8%A7%E0%B8%94.jpg');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿250</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">เพราะเป็นวัยรุ่นจึงเจ็บปวด</div>
+                            <div class="book-author">โดย..... </div>
+                            <div class="book-price">฿250</div>
+                            <button class="add-to-cart" onclick="addToCart('A Brief History of Time', 250, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://www.ofm.co.th/blog/wp-content/uploads/2022/01/%E0%B8%81%E0%B8%A5%E0%B9%89%E0%B8%B2%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%88%E0%B8%B0%E0%B8%96%E0%B8%B9%E0%B8%81%E0%B9%80%E0%B8%81%E0%B8%A5%E0%B8%B5%E0%B8%A2%E0%B8%94.jpg');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿315</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">กล้าที่จะถูกเกลียด</div>
+                            <div class="book-author">โดย .... </div>
+                            <div class="book-price">฿315</div>
+                            <button class="add-to-cart" onclick="addToCart('The Origin of Species', 315, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://becommon.co/wp-content/uploads/2021/04/body1-recommended-fiction.jpg');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿350</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">เรือนแรมสีแดง
+(L’Auberge Rouge • The Red Inn)</div>
+                            <div class="book-author">โดย ... </div>
+                            <div class="book-price">฿350</div>
+                            <button class="add-to-cart" onclick="addToCart('Cosmos', 350, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://becommon.co/wp-content/uploads/2021/04/body2-recommended-fiction.jpg');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿420</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">แปดขุนเขา
+(Le otto montagne • The Eight Mountains)</div>
+                            <div class="book-author">โดย ... </div>
+                            <div class="book-price">฿420</div>
+                            <button class="add-to-cart" onclick="addToCart('...', 420, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://www.krungsriconsumer.com/getmedia/581be756-6d86-4e0e-8899-37fe45bd385c/2_5.png');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿330</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">พ่อรวยสอนลูก RICH DAD POOR DAD (ฉบับ ปรับปรุงใหม่)</div>
+                            <div class="book-author">โดย ... </div>
+                            <div class="book-price">฿330</div>
+                            <button class="add-to-cart" onclick="addToCart('พ่อรวยสอนลูก RICH DAD POOR DAD (ฉบับ ปรับปรุงใหม่)', 330, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://nakscoops.amarinbooks.com/wp-content/uploads/2023/12/1000211942_front_XXL.jpg');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿330</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">เลิกเป็นคนดีแล้วจะมีความสุข</div>
+                            <div class="book-author">โดย ... </div>
+                            <div class="book-price">฿330</div>
+                            <button class="add-to-cart" onclick="addToCart('เลิกเป็นคนดีแล้วจะมีความสุข', 330, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://imgs.search.brave.com/xJpbfMqMAvp2kwe400-0ttGw9X-NF0Gn1OpoL7Imgwk/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9jZG4t/bG9jYWwubWVibWFy/a2V0LmNvbS9tZWIv/c2VydmVyMS8yNjQ3/NzcvVGh1bWJuYWls/L2Jvb2tfZGV0YWls/X2xhcmdlLmdpZj8y.gif');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿350</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">I Decided to Live as Myself ฉันจะมีชีวิตในแบบของตัวเอง</div>
+                            <div class="book-author">โดย ... </div>
+                            <div class="book-price">฿350</div>
+                            <button class="add-to-cart" onclick="addToCart('I Decided to Live as Myself ฉันจะมีชีวิตในแบบของตัวเอง', 350, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://nunglen.com/wp-content/uploads/2022/10/%E0%B9%81%E0%B8%97%E0%B8%99%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%AB%E0%B8%B1%E0%B8%A7%E0%B9%83%E0%B8%88%E0%B8%94%E0%B9%89%E0%B8%A7%E0%B8%A2%E0%B8%AA%E0%B8%B2%E0%B8%A2%E0%B9%83%E0%B8%A2%E0%B8%A3%E0%B8%B1%E0%B8%81-291022.png');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿245</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">แทนที่หัวใจด้วยสายใยรัก</div>
+                            <div class="book-author">โดย ... </div>
+                            <div class="book-price">฿245</div>
+                            <button class="add-to-cart" onclick="addToCart('แทนที่หัวใจด้วยสายใยรัก', 245, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://nunglen.com/wp-content/uploads/2022/10/%E0%B8%95%E0%B8%B0%E0%B8%A7%E0%B8%B1%E0%B8%99%E0%B8%A5%E0%B9%89%E0%B8%AD%E0%B8%A1%E0%B8%94%E0%B8%B2%E0%B8%A7-391022.png');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿249</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">ตะวันล้อมดาว</div>
+                            <div class="book-author">โดย ... </div>
+                            <div class="book-price">฿249</div>
+                            <button class="add-to-cart" onclick="addToCart('ตะวันล้อมดาว', 249, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://nunglen.com/wp-content/uploads/2022/10/%E0%B8%A5%E0%B8%B8%E0%B9%89%E0%B8%99%E0%B8%A3%E0%B8%B1%E0%B8%81%E0%B8%89%E0%B8%9A%E0%B8%B1%E0%B8%9A%E0%B9%84%E0%B8%AD%E0%B8%94%E0%B8%AD%E0%B8%A5-291022.png');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿259</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">ลุ้นรักฉบับไอดอล</div>
+                            <div class="book-author">โดย ... </div>
+                            <div class="book-price">฿259</div>
+                            <button class="add-to-cart" onclick="addToCart('ลุ้นรักฉบับไอดอล', 259, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>    
+                </div>
+            </div>
+            <div class="scroll-indicator">← ลากเพื่อดูหนังสือเพิ่มเติม →</div>
+        </section>
+
+        <!-- หมวดหนังสือประวิติศาสตร์ - History Books Section -->
+        <section class="category-section">
+            <h2 class="section-title"> หนังสือประวัติศาสตร์</h2>
+            <p class="section-subtitle">เรียนรู้จากอดีตสู่อนาคต - Learn from the past for the future</p>
+            <div class="books-container" id="history-container">
+                <div class="books-row">
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://themomentum.co/wp-content/uploads/2020/03/%E0%B9%83%E0%B8%99%E0%B9%84%E0%B8%A7%E0%B8%A1%E0%B8%B2%E0%B8%A3%E0%B9%8C.jpg');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿360</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">ในสาธารณรัฐไวมาร์ ฮิตเลอร์ไม่ได้มาจากการเลือกตั้ง</div>
+                            <div class="book-author">โดย Anne Frank</div>
+                            <div class="book-price">฿360</div>
+                            <button class="add-to-cart" onclick="addToCart('ในสาธารณรัฐไวมาร์ ฮิตเลอร์ไม่ได้มาจากการเลือกตั้ง', 360, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://themomentum.co/wp-content/uploads/2020/03/paper.jpg');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿440</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">ประวัติศาสตร์กระดาษโลก</div>
+                            <div class="book-author">โดย Jared Diamond</div>
+                            <div class="book-price">฿440</div>
+                            <button class="add-to-cart" onclick="addToCart('ประวัติศาสตร์กระดาษโลก', 440, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://themomentum.co/wp-content/uploads/2020/03/a-history-of-thailand.jpg');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿380</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">ประวัติศาสตร์ไทยร่วมสมัย</div>
+                            <div class="book-author">โดย Sun Tzu</div>
+                            <div class="book-price">฿380</div>
+                            <button class="add-to-cart" onclick="addToCart('ประวัติศาสตร์ไทยร่วมสมัย', 380, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://riccoprint.com/wp-content/uploads/2021/10/history-book-02-640x935.jpg.webp');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿420</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">ขุนศึก ศักดินา และพญาอินทรี</div>
+                            <div class="book-author">โดย ณัฐพล ใจจริง</div>
+                            <div class="book-price">฿420</div>
+                            <button class="add-to-cart" onclick="addToCart('ขุนศึก ศักดินา และพญาอินทรี', 420, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('http://historyartstu.com/images/cover-6_Tula.jpg');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿420</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">6 ตุลา ลืมไม่ได้ จำไม่ลง </div>
+                            <div class="book-author">โดย ธงชัย วินิจจะกูล</div>
+                            <div class="book-price">฿420</div>
+                            <button class="add-to-cart" onclick="addToCart('6 ตุลา ลืมไม่ได้ จำไม่ลง ', 420, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://riccoprint.com/wp-content/uploads/2021/10/history-book-04.jpg.webp');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿550</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">ปั้นอดีตเป็นตัว</div>
+                            <div class="book-author">โดย  ไชยันต์ รัชชกูล</div>
+                            <div class="book-price">฿550</div>
+                            <button class="add-to-cart" onclick="addToCart('ปั้นอดีตเป็นตัว', 550, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://thematter.co/wp-content/uploads/2018/03/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%A7%E0%B8%B1%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C%E0%B9%84%E0%B8%97%E0%B8%A2-02.png');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿590</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">ขุนนางอยุธยา</div>
+                            <div class="book-author">โดย มานพ ถาวรวัฒน์สกุล</div>
+                            <div class="book-price">฿590</div>
+                            <button class="add-to-cart" onclick="addToCart('ขุนนางอยุธยา', 590, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://thematter.co/wp-content/uploads/2018/03/%E0%B8%AB%E0%B8%99%E0%B8%B1%E0%B8%87%E0%B8%AA%E0%B8%B7%E0%B8%AD%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%A7%E0%B8%B1%E0%B8%95%E0%B8%B4%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C%E0%B9%84%E0%B8%97%E0%B8%A2-04.png');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿590</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">การปฏิวัติสยาม พ.ศ. 2475</div>
+                            <div class="book-author">โดย นครินทร์ เมฆไตรรัตน์</div>
+                            <div class="book-price">฿590</div>
+                            <button class="add-to-cart" onclick="addToCart('การปฏิวัติสยาม พ.ศ. 2475', 590, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="scroll-indicator">← ลากเพื่อดูหนังสือเพิ่มเติม →</div>
+        </section>
+
+          <!-- หมวดหนังสือนิยายรัก - History Books Section -->
+        <section class="category-section">
+            <h2 class="section-title"> นิยาย Love</h2>
+            <p class="section-subtitle">รัก - Love</p>
+            <div class="books-container" id="history-container">
+                <div class="books-row">
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://nunglen.com/wp-content/uploads/2022/10/%E0%B9%81%E0%B8%97%E0%B8%99%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%AB%E0%B8%B1%E0%B8%A7%E0%B9%83%E0%B8%88%E0%B8%94%E0%B9%89%E0%B8%A7%E0%B8%A2%E0%B8%AA%E0%B8%B2%E0%B8%A2%E0%B9%83%E0%B8%A2%E0%B8%A3%E0%B8%B1%E0%B8%81-291022.png');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿245</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">แทนที่หัวใจด้วยสายใยรัก</div>
+                            <div class="book-author">โดย ....</div>
+                            <div class="book-price">฿245</div>
+                            <button class="add-to-cart" onclick="addToCart('แทนที่หัวใจด้วยสายใยรัก', 245, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                <div class="books-row">
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://nunglen.com/wp-content/uploads/2022/10/%E0%B8%95%E0%B8%B0%E0%B8%A7%E0%B8%B1%E0%B8%99%E0%B8%A5%E0%B9%89%E0%B8%AD%E0%B8%A1%E0%B8%94%E0%B8%B2%E0%B8%A7-391022.png');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿249</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">ตะวันล้อมดาว</div>
+                            <div class="book-author">โดย ...</div>
+                            <div class="book-price">฿249</div>
+                            <button class="add-to-cart" onclick="addToCart('ตะวันล้อมดาว', 249, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                <div class="books-row">
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://nunglen.com/wp-content/uploads/2022/10/%E0%B9%80%E0%B8%AA%E0%B8%99%E0%B9%88%E0%B8%AB%E0%B8%B2%E0%B8%AB%E0%B8%A7%E0%B8%99%E0%B8%84%E0%B8%B7%E0%B8%99-291022.png');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿280</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">เสน่หาหวนคืน</div>
+                            <div class="book-author">โดย ...</div>
+                            <div class="book-price">฿280</div>
+                            <button class="add-to-cart" onclick="addToCart('เสน่หาหวนคืน', 280, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                <div class="books-row">
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://nunglen.com/wp-content/uploads/2022/10/%E0%B8%AA%E0%B8%B2%E0%B8%A2%E0%B9%83%E0%B8%A2%E0%B8%A3%E0%B9%89%E0%B8%B2%E0%B8%A2%E0%B9%80%E0%B8%A5%E0%B9%88%E0%B8%AB%E0%B9%8C-291022.png');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿300</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title"> สายใยร้ายเล่ห์</div>
+                            <div class="book-author">โดย Anne Frank</div>
+                            <div class="book-price">฿300</div>
+                            <button class="add-to-cart" onclick="addToCart(' สายใยร้ายเล่ห์', 300, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                <div class="books-row">
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://nunglen.com/wp-content/uploads/2022/10/%E0%B8%A5%E0%B8%B8%E0%B9%89%E0%B8%99%E0%B8%A3%E0%B8%B1%E0%B8%81%E0%B8%89%E0%B8%9A%E0%B8%B1%E0%B8%9A%E0%B9%84%E0%B8%AD%E0%B8%94%E0%B8%AD%E0%B8%A5-291022.png');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿259</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">ลุ้นรักฉบับไอดอล</div>
+                            <div class="book-author">โดย เมียนอกตำรา</div>
+                            <div class="book-price">฿259</div>
+                            <button class="add-to-cart" onclick="addToCart('ลุ้นรักฉบับไอดอล', 259, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="books-row">
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://nunglen.com/wp-content/uploads/2022/10/%E0%B8%9E%E0%B9%88%E0%B8%B2%E0%B8%A2%E0%B8%A3%E0%B8%B1%E0%B8%81%E0%B8%9E%E0%B8%B1%E0%B8%99%E0%B8%98%E0%B8%81%E0%B8%B2%E0%B8%99%E0%B8%95%E0%B9%8C-291022.png ');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿279</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title"> พ่ายรักพันธกานต์</div>
+                            <div class="book-author">โดย ของขวัญของใจ</div>
+                            <div class="book-price">฿279</div>
+                            <button class="add-to-cart" onclick="addToCart(' พ่ายรักพันธกานต์', 279, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="books-row">
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://nunglen.com/wp-content/uploads/2022/10/%E0%B8%97%E0%B8%B0%E0%B8%A5%E0%B8%B8%E0%B8%99%E0%B8%B4%E0%B8%A2%E0%B8%B2%E0%B8%A2%E0%B9%84%E0%B8%9B%E0%B9%80%E0%B8%9B%E0%B9%87%E0%B8%99%E0%B8%99%E0%B8%B2%E0%B8%87%E0%B8%A3%E0%B9%89%E0%B8%B2%E0%B8%A2%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%A3%E0%B8%AD%E0%B8%87-291022.png ');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿259</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">ทะลุนิยายไปเป็นนางร้ายของพระรอง</div>
+                            <div class="book-author">โดย เมียนอกตำรา</div>
+                            <div class="book-price">฿259</div>
+                            <button class="add-to-cart" onclick="addToCart('ทะลุนิยายไปเป็นนางร้ายของพระรอง', 259, this)">
+                                🛒 เพิ่มลงตะกร้า
+                             </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="books-row">
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://nunglen.com/wp-content/uploads/2022/10/%E0%B8%81%E0%B8%B2%E0%B8%A5%E0%B8%84%E0%B8%A3%E0%B8%B1%E0%B9%89%E0%B8%87%E0%B8%99%E0%B8%B1%E0%B9%89%E0%B8%99-Taipei-in-my-heart-291022.png');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿300</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title"> กาลครั้งนั้น Taipei in my heart</div>
+                            <div class="book-author">โดย เมียนอกตำรา</div>
+                            <div class="book-price">฿300</div>
+                            <button class="add-to-cart" onclick="addToCart(' กาลครั้งนั้น Taipei in my heart', 300, this)">
+                                🛒 เพิ่มลงตะกร้า
+                             </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="books-row">
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://nunglen.com/wp-content/uploads/2022/10/Dear-Doctor-%E0%B8%9B%E0%B8%B4%E0%B9%8A%E0%B8%87%E0%B8%A3%E0%B8%B1%E0%B8%81%E0%B8%84%E0%B8%B8%E0%B8%93%E0%B8%AB%E0%B8%A1%E0%B8%AD-291022.png');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿450</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">Dear Doctor ปิ๊งรักคุณหมอ</div>
+                            <div class="book-author">โดย เมียนอกตำรา</div>
+                            <div class="book-price">฿450</div>
+                            <button class="add-to-cart" onclick="addToCart('Dear Doctor ปิ๊งรักคุณหมอ', 450, this)">
+                                🛒 เพิ่มลงตะกร้า
+                             </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="scroll-indicator">← ลากเพื่อดูหนังสือเพิ่มเติม →</div>
+        </section>
+
+         <!-- หมวดหนังสือการเงิน - History Books Section -->
+        <section class="category-section">
+            <h2 class="section-title"> หนังสือการเงิน</h2>
+            <p class="section-subtitle">การลงทุนที่มั่งคง มาพร้อมกับความเสี่ยง - .. </p>
+            <div class="books-container" id="history-container">
+                <div class="books-row">
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://b2s-du-club-cdn0.b2s.co.th/img_article_layer/7879-image_th-4851.png');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿229</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">จิตวิทยาว่าด้วยเงิน</div>
+                            <div class="book-author">โดย ..... </div>
+                            <div class="book-price">฿229</div>
+                            <button class="add-to-cart" onclick="addToCart('จิตวิทยาว่าด้วยเงิน', 229, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://b2s-du-club-cdn0.b2s.co.th/img_article_layer/7899-image_th-9396.png');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿359</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">MONEY SUMMARY สรุปเรื่องเงินให้เข้าใจง่ายใน 1 เล่ม</div>
+                            <div class="book-author">โดย ..... </div>
+                            <div class="book-price">฿359</div>
+                            <button class="add-to-cart" onclick="addToCart('MONEY SUMMARY สรุปเรื่องเงินให้เข้าใจง่ายใน 1 เล่ม', 359, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://b2s-du-club-cdn0.b2s.co.th/img_article_layer/7881-image_th-8160.png');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿229</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">MONEY 101 เริ่มต้นนับหนี่งสู่ชีวิตการเงินอุดมสุข</div>
+                            <div class="book-author">โดย ..... </div>
+                            <div class="book-price">฿229</div>
+                            <button class="add-to-cart" onclick="addToCart('MONEY 101 เริ่มต้นนับหนี่งสู่ชีวิตการเงินอุดมสุข', 229, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://b2s-du-club-cdn0.b2s.co.th/img_article_layer/7883-image_th-9836.png');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿350</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">เรียนหนึ่งครั้งใช้ได้ทั้งชีวิต MONEY LECTURE</div>
+                            <div class="book-author">โดย ..... </div>
+                            <div class="book-price">฿350</div>
+                            <button class="add-to-cart" onclick="addToCart('เรียนหนึ่งครั้งใช้ได้ทั้งชีวิต MONEY LECTURE', 350, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://b2s-du-club-cdn0.b2s.co.th/img_article_layer/7885-image_th-9550.png');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿250</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">Money Script วิธีคิดที่ทำให้ชีวิตสนิทกับเงิน</div>
+                            <div class="book-author">โดย ..... </div>
+                            <div class="book-price">฿250</div>
+                            <button class="add-to-cart" onclick="addToCart('Money Script วิธีคิดที่ทำให้ชีวิตสนิทกับเงิน', 250, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://b2s-du-club-cdn0.b2s.co.th/img_article_layer/7887-image_th-4964.png');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿250</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">Money Script วิธีคิดที่ทำให้ชีวิตสนิทกับเงิน</div>
+                            <div class="book-author">โดย ..... </div>
+                            <div class="book-price">฿250</div>
+                            <button class="add-to-cart" onclick="addToCart('Money Script วิธีคิดที่ทำให้ชีวิตสนิทกับเงิน', 250, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://b2s-du-club-cdn0.b2s.co.th/img_article_layer/7895-image_th-1497.png');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿299</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">คิดแล้วรวย</div>
+                            <div class="book-author">โดย ..... </div>
+                            <div class="book-price">฿299</div>
+                            <button class="add-to-cart" onclick="addToCart('คิดแล้วรวย', 299, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://b2s-du-club-cdn0.b2s.co.th/img_article_layer/7891-image_th-8872.png');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿299</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">ศาสตร์แห่งบัฟเฟตต์ BUFFETTOLOGY</div>
+                            <div class="book-author">โดย ..... </div>
+                            <div class="book-price">฿299</div>
+                            <button class="add-to-cart" onclick="addToCart('ศาสตร์แห่งบัฟเฟตต์ BUFFETTOLOGY', 299, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+                 </div>
+            </div>
+            <div class="scroll-indicator">← ลากเพื่อดูหนังสือเพิ่มเติม →</div>
+        </section>
+
+        <!-- หมวดหนังสือพัฒนาตนเอง - History Books Section -->
+        <section class="category-section">
+            <h2 class="section-title"> หนังสือพัฒนาตนเอง</h2>
+            <p class="section-subtitle">การลงทุนที่ดีที่สุด คือ การลงทุนกับความรู้-The best investment is in knowledge </p>
+            <div class="books-container" id="history-container">
+                <div class="books-row">
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://nakscoops.amarinbooks.com/wp-content/uploads/2023/12/1000243428_front_XXL.jpg');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿275</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">Good Vibes, Good Life ใช้คลื่นพลังบวกดึงดูดพลังสุข</div>
+                            <div class="book-author">โดย ..... </div>
+                            <div class="book-price">฿275</div>
+                            <button class="add-to-cart" onclick="addToCart('Good Vibes, Good Life ใช้คลื่นพลังบวกดึงดูดพลังสุข', 275, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://nakscoops.amarinbooks.com/wp-content/uploads/2023/12/1000255590_front_XXL.jpg');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿299</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">ชีวิตเรามีแค่สี่พันสัปดาห์</div>
+                            <div class="book-author">โดย ..... </div>
+                            <div class="book-price">฿299</div>
+                            <button class="add-to-cart" onclick="addToCart('ชีวิตเรามีแค่สี่พันสัปดาห์', 299, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://nakscoops.amarinbooks.com/wp-content/uploads/2023/12/1000264049_front_XXL.webp');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿320</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">Manifest 7 ขั้นตอนสู่ทุกสิ่งที่ปรารถนา</div>
+                            <div class="book-author">โดย ..... </div>
+                            <div class="book-price">฿320</div>
+                            <button class="add-to-cart" onclick="addToCart('Manifest 7 ขั้นตอนสู่ทุกสิ่งที่ปรารถนา', 320, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://nakscoops.amarinbooks.com/wp-content/uploads/2023/12/1000258616_front_XXL.webp');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿340</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">What Happened to You? แค่เข้าใจก็ไม่เจ็บแล้ว</div>
+                            <div class="book-author">โดย ..... </div>
+                            <div class="book-price">฿340</div>
+                            <button class="add-to-cart" onclick="addToCart('What Happened to You? แค่เข้าใจก็ไม่เจ็บแล้ว', 340, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://nakscoops.amarinbooks.com/wp-content/uploads/2023/12/1000233141_front_XXL.jpg');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿275</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">พลังของคนกล้าที่ทำอะไรคนเดียว</div>
+                            <div class="book-author">โดย ..... </div>
+                            <div class="book-price">฿275</div>
+                            <button class="add-to-cart" onclick="addToCart('พลังของคนกล้าที่ทำอะไรคนเดียว', 275, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://nakscoops.amarinbooks.com/wp-content/uploads/2023/12/1000260900_front_XXL.webp');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿299</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">At Your Best เป็นคุณแบบที่ดีที่สุด</div>
+                            <div class="book-author">โดย ..... </div>
+                            <div class="book-price">฿299</div>
+                            <button class="add-to-cart" onclick="addToCart('At Your Best เป็นคุณแบบที่ดีที่สุด', 299, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://nakscoops.amarinbooks.com/wp-content/uploads/2023/12/1000266239_front_XXL.webp');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">390</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">กฎแห่งกระจก ฉบับสมบูรณ์</div>
+                            <div class="book-author">โดย ..... </div>
+                            <div class="book-price">฿390</div>
+                            <button class="add-to-cart" onclick="addToCart('กฎแห่งกระจก ฉบับสมบูรณ์', 390, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://nakscoops.amarinbooks.com/wp-content/uploads/2023/12/1000231053_front_XXL.jpg');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿390</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">12 กฎที่ใช้ได้ตลอดชีวิต</div>
+                            <div class="book-author">โดย ..... </div>
+                            <div class="book-price">฿299</div>
+                            <button class="add-to-cart" onclick="addToCart('12 กฎที่ใช้ได้ตลอดชีวิต', 299, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://nakscoops.amarinbooks.com/wp-content/uploads/2023/12/1000266025_front_XXL.webp');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿299</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">แด่คุณที่กลัวการเปลี่ยนแปลงมาตลอดชีวิต</div>
+                            <div class="book-author">โดย ..... </div>
+                            <div class="book-price">฿299</div>
+                            <button class="add-to-cart" onclick="addToCart('แด่คุณที่กลัวการเปลี่ยนแปลงมาตลอดชีวิต', 299, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="scroll-indicator">← ลากเพื่อดูหนังสือเพิ่มเติม →</div>
+        </section>
+        
+        <!-- หมวดหนังสือการ์ตูน / มังงะ - History Books Section -->
+        <section class="category-section">
+            <h2 class="section-title"> หนังสือการ์ตูน / มังงะ</h2>
+            <p class="section-subtitle">หนังสือการ์ตูน มังงะมาใหม่มาแรง-Lemon Book </p>
+            <div class="books-container" id="history-container">
+                <div class="books-row">
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://cdn1.productnation.co/stg/sites/6/66a8217e66aad.jpg');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿155</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">สายเลือดวิปริต เล่ม 1 - 13 </div>
+                            <div class="book-author">โดย  Shuzo Oshimi  </div>
+                            <div class="book-price">฿155</div>
+                            <button class="add-to-cart" onclick="addToCart('สายเลือดวิปริต เล่ม 1 - 13 ', 155, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://cdn1.productnation.co/stg/sites/6/66a82362afc4e.jpg');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿175</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">โตเกียวเอเลี่ยน  </div>
+                            <div class="book-author">โดย  Shuzo Oshimi  </div>
+                            <div class="book-price">฿175</div>
+                            <button class="add-to-cart" onclick="addToCart('โตเกียวเอเลี่ยน  ', 175, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://cdn1.productnation.co/stg/sites/6/66a8240477a85.jpg');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿275</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title"> หน้าร้อนที่ฮิคารุจากไป เล่ม 1 - 3</div>
+                            <div class="book-author">โดย  Mokumokuren</div>
+                            <div class="book-price">฿275</div>
+                            <button class="add-to-cart" onclick="addToCart('หน้าร้อนที่ฮิคารุจากไป เล่ม 1 - 3 ', 275, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://cdn1.productnation.co/stg/sites/6/66a8261e51b2e.webp');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿199</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">วินด์เบรกเกอร์ เล่ม 1 - 11  </div>
+                            <div class="book-author">โดย  Shuzo Oshimi  </div>
+                            <div class="book-price">฿199</div>
+                            <button class="add-to-cart" onclick="addToCart('วินด์เบรกเกอร์ เล่ม 1 - 11  ', 199, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://cdn1.productnation.co/stg/sites/6/66a82c4fec33b.jpg');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿99</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">มหาเวทย์ผนึกมาร เล่ม 1 - 26 </div>
+                            <div class="book-author">โดย  Shuzo Oshimi  </div>
+                            <div class="book-price">฿99</div>
+                            <button class="add-to-cart" onclick="addToCart('มหาเวทย์ผนึกมาร เล่ม 1 - 26  ', 99, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://cdn1.productnation.co/stg/sites/6/66a82d337d3cc.jpg');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿275</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">สืบคดีปริศนาหมอยาตำรับโคมแดง </div>
+                            <div class="book-author">โดย  Shuzo Oshimi  </div>
+                            <div class="book-price">฿275</div>
+                            <button class="add-to-cart" onclick="addToCart('สืบคดีปริศนาหมอยาตำรับโคมแดง ', 275, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://cdn.ennxo.com/content/uploads/1600/%E0%B8%A1%E0%B8%B1%E0%B8%87%E0%B8%87%E0%B8%B0-25-%E0%B9%80%E0%B8%A3%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%87.webp');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿275</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">เกิดใหม่เป็นแม่มดในต่างโลก ใช้ชีวิตสุดโกงด้วยสกิลเวทมหัศจรรย์ </div>
+                            <div class="book-author">โดย ..... </div>
+                            <div class="book-price">฿275</div>
+                            <button class="add-to-cart" onclick="addToCart('เกิดใหม่เป็นแม่มดในต่างโลก ใช้ชีวิตสุดโกงด้วยสกิลเวทมหัศจรรย์ ', 275, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://img.wongnai.com/p/400x0/2024/08/14/7f662da1372b4e55a370f8a1cb2acb22.jpg');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿175</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">Shuumatsu no Walkure มหาศึกคนชนเทพ  </div>
+                            <div class="book-author">โดย  .... </div>
+                            <div class="book-price">฿175</div>
+                            <button class="add-to-cart" onclick="addToCart('Shuumatsu no Walkure มหาศึกคนชนเทพ  ', 175, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                     <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://img.wongnai.com/p/400x0/2024/08/14/720edf0e6ab44e44bb71db29c219a73e.jpg');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿199</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">Tokyo Revengers โตเกียว รีเวนเจอร์ส </div>
+                            <div class="book-author">โดย  ...  </div>
+                            <div class="book-price">฿199</div>
+                            <button class="add-to-cart" onclick="addToCart('Tokyo Revengers โตเกียว รีเวนเจอร์ส ', 199, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                     <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://img.wongnai.com/p/400x0/2024/08/14/2f2777dbfd6c410595da8fdda7b0aa2b.jpg');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿155</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">HAIKYUU!! ไฮคิว คู่ตบฟ้าประทาน </div>
+                            <div class="book-author">โดย ... </div>
+                            <div class="book-price">฿155</div>
+                            <button class="add-to-cart" onclick="addToCart('HAIKYUU!! ไฮคิว คู่ตบฟ้าประทาน ', 155, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+
+                     <div class="book-card">
+                        <div class="book-cover" style="background-image:url('https://img.wongnai.com/p/400x0/2024/08/14/1155d173061443c1a2e2cbee52c13466.jpg');background-size: cover;background-position: center;">
+                            <div class="book-price-badge">฿275</div>
+                        </div>
+                        <div class="book-info">
+                            <div class="book-title">Attack on Titan ผ่าพิภพไททัน</div>
+                            <div class="book-author">โดย  Shuzo Oshimi  </div>
+                            <div class="book-price">฿275</div>
+                            <button class="add-to-cart" onclick="addToCart('Attack on Titan ผ่าพิภพไททัน', 275, this)">
+                                🛒 เพิ่มลงตะกร้า
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="scroll-indicator">← ลากเพื่อดูหนังสือเพิ่มเติม →</div>
+        </section>
+
+    </main>
+
+    <!-- ตะกร้าสินค้า Modal - Shopping Cart Modal -->
+    <div class="cart-modal" id="cartModal">
+        <div class="cart-content">
+            <span class="close-cart" onclick="toggleCart()">&times;</span>
+            <h2>🛒 ตะกร้าสินค้า</h2>
+            <div id="cartItems">
+                <!-- รายการสินค้าในตะกร้าจะแสดงที่นี่ - Cart items will display here -->
+            </div>
+            <div class="cart-total" id="cartTotal">
+                รวม: ฿0
+            </div>
+            <button style="width: 100%; margin-top: 20px; padding: 15px; background: #e74c3c; color: white; border: none; border-radius: 8px; font-size: 1.1rem; cursor: pointer;" onclick="goToThankYou()">
+                สั่งซื้อ - Place Order
+            </button>
+        </div>
+    </div>
+
+    <template id="thankYouTemplate"><!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ขอบคุณ - Lemon Book</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .thank-you-container {
+            text-align: center;
+            background: #fff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            max-width: 600px;
+            margin: 20px;
+        }
+        .thank-you-container h2 {
+            color: #2ecc71;
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .thank-you-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .thank-you-container a {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+        .thank-you-container a:hover {
+            background: #764ba2;
+        }
+    </style>
+    
+</head>
+<body>
+    <div class="thank-you-container">
+        <h2>ขอบคุณ</h2>
+        <img src="https://media.tenor.com/Zgv94WEcjOwAAAAj/%E0%B8%8A%E0%B8%B4%E0%B8%9A%E0%B8%B0-%E0%B8%82%E0%B8%AD%E0%B8%9B%E0%B8%84%E0%B8%B8%E0%B8%93-%E0%B8%84%E0%B8%A3%E0%B9%89%E0%B8%B2%E0%B8%9A%E0%B8%9A.gif" alt="Thank You GIF" onerror="this.src='https://media.tenor.com/5j5z5h7s9kAAAAAC/thank-you.gif'">
+        <a href="index.html">กลับไปหน้าแรก</a>
+    </div>
+</body>
+</html></template>
+
+    <script>
+        // ตะกร้าสินค้า - Shopping Cart
+        let cart = [];
+        let cartTotal = 0;
+
+        // เพิ่มฟังก์ชั่นเลื่อนด้วยการลาก - Add Drag Scroll Function
+        function addDragScroll(element) {
+            let isDown = false;
+            let startX;
+            let scrollLeft;
+
+            element.addEventListener('mousedown', (e) => {
+                isDown = true;
+                element.style.cursor = 'grabbing';
+                startX = e.pageX - element.offsetLeft;
+                scrollLeft = element.scrollLeft;
+                e.preventDefault();
+            });
+
+            element.addEventListener('mouseleave', () => {
+                isDown = false;
+                element.style.cursor = 'grab';
+            });
+
+            element.addEventListener('mouseup', () => {
+                isDown = false;
+                element.style.cursor = 'grab';
+            });
+
+            element.addEventListener('mousemove', (e) => {
+                if (!isDown) return;
+                e.preventDefault();
+                const x = e.pageX - element.offsetLeft;
+                const walk = (x - startX) * 2;
+                element.scrollLeft = scrollLeft - walk;
+            });
+
+            element.style.cursor = 'grab';
+            element.style.userSelect = 'none';
+        }
+
+        // เพิ่มฟังก์ชั่นเลื่อนสำหรับ Touch Screen
+        function addTouchScroll(element) {
+            let startX;
+            let scrollLeft;
+
+            element.addEventListener('touchstart', (e) => {
+                startX = e.touches[0].pageX - element.offsetLeft;
+                scrollLeft = element.scrollLeft;
+            });
+
+            element.addEventListener('touchmove', (e) => {
+                if (!startX) return;
+                const x = e.touches[0].pageX - element.offsetLeft;
+                const walk = (x - startX) * 2;
+                element.scrollLeft = scrollLeft - walk;
+                e.preventDefault();
+            });
+
+            element.addEventListener('touchend', () => {
+                startX = null;
+            });
+        }
+
+        // เพิ่มสินค้าลงตะกร้า - Add item to cart
+        function addToCart(title, price, button) {
+            cart.push({ title, price });
+            cartTotal += price;
+            updateCartUI();
+            
+            // เอฟเฟคการเพิ่มสินค้า - Add item effect
+            button.innerHTML = '✅ เพิ่มแล้ว!';
+            button.style.background = '#2ecc71';
+            setTimeout(() => {
+                button.innerHTML = '🛒 เพิ่มลงตะกร้า';
+                button.style.background = 'linear-gradient(45deg, #667eea 0%, #764ba2 100%)';
+            }, 1500);
+        }
+
+        // อัพเดท UI ตะกร้าสินค้า - Update cart UI
+        function updateCartUI() {
+            document.getElementById('cartCount').textContent = cart.length;
+            document.getElementById('cartTotal').textContent = `รวม: ฿${cartTotal.toLocaleString()}`;
+            
+            const cartItems = document.getElementById('cartItems');
+            cartItems.innerHTML = '';
+            
+            cart.forEach((item, index) => {
+                const cartItem = document.createElement('div');
+                cartItem.className = 'cart-item';
+                cartItem.innerHTML = `
+                    <span>${item.title}</span>
+                    <span>฿${item.price.toLocaleString()}</span>
+                    <button onclick="removeFromCart(${index})" style="background: #e74c3c; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer;">
+                        ลบ
+                    </button>
+                `;
+                cartItems.appendChild(cartItem);
+            });
+        }
+
+        // ลบสินค้าจากตะกร้า - Remove item from cart
+        function removeFromCart(index) {
+            cartTotal -= cart[index].price;
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        // เปิด/ปิดตะกร้าสินค้า - Toggle cart modal
+        function toggleCart() {
+            const modal = document.getElementById('cartModal');
+            modal.style.display = modal.style.display === 'block' ? 'none' : 'block';
+        }
+
+        // ปิดตะกร้าเมื่อคลิกด้านนอก - Close cart when click outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('cartModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        // เริ่มต้น - Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // เพิ่มฟังก์ชั่นเลื่อนให้ทุก container
+            const containers = document.querySelectorAll('.books-container');
+            containers.forEach(container => {
+                addDragScroll(container);
+                addTouchScroll(container);
+            });
+        });
+
+        function goToThankYou() {
+            const tmpl = document.getElementById('thankYouTemplate');
+            if (tmpl) {
+                document.open();
+                document.write(tmpl.innerHTML);
+                document.close();
+            }
+        }
+    </script>
+
+</body>
+</html>
